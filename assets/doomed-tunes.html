@@ -5,52 +5,316 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DOOMED TUNES</title>
+
 <style>
 *{box-sizing:border-box}
-html,body{width:100%;margin:0;padding:0;background:transparent}
-body{color:#d8d4e8;font:13px Arial,sans-serif}
-#player{width:100%;max-width:340px;margin:30px auto;padding:10px}
-.player-main{display:grid;grid-template-columns:40px 180px 40px;align-items:center;justify-content:center;gap:12px}
-.cover-wrap{width:180px;height:180px;position:relative;overflow:hidden;background:#171421}
-#cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:translateX(-10px)}
-#toggle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
-#toggle svg{display:block;width:21px;height:21px;fill:currentColor}
-.side-button{width:40px;height:40px;padding:0;border:0;background:none;color:#fff;display:flex;align-items:center;justify-content:center;font-size:21px;cursor:pointer}
-.side-button:hover{opacity:.65}
-#track-title{width:100%;margin:14px auto 8px;text-align:center;font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.progress-area{width:100%}
-#progress{display:block;width:100%;height:3px;margin:0;accent-color:#fff;cursor:pointer}
-.time-row{display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:#aaa}
-.controls{display:flex;align-items:center;justify-content:center;margin-top:14px}
-.right-controls{display:flex;align-items:center;justify-content:center;gap:16px}
-#volume{width:90px;height:3px;accent-color:#fff;cursor:pointer}
-.control-button{border:0;background:none;color:#fff;padding:3px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#shuffle{opacity:.55}
-#shuffle.active{opacity:1}
-#shuffle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#tracks{display:none}
-#sc{position:fixed;top:0;left:0;width:100%;height:166px;opacity:0;pointer-events:none}
+
+html,body{
+  width:100%;
+  margin:0;
+  padding:0;
+  background:transparent;
+}
+
+body{
+  color:#e5e1ed;
+  font:13px Arial,sans-serif;
+}
+
+button,input{
+  font:inherit;
+}
+
+#player{
+  width:100%;
+  max-width:310px;
+  margin:24px auto;
+  padding:12px 15px 14px;
+}
+
+/* IDENTITY */
+
+.player-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:22px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+
+.brand-mark{
+  width:27px;
+  height:27px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid rgba(229,225,237,.55);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:-1px;
+}
+
+.brand-name{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:2.2px;
+}
+
+.brand-line{
+  width:34px;
+  height:1px;
+  background:rgba(229,225,237,.35);
+}
+
+/* ARTWORK */
+
+.artwork-stage{
+  width:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  position:relative;
+  margin:0 auto 19px;
+}
+
+.cover-wrap{
+  width:184px;
+  height:184px;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:#171421;
+}
+
+#cover{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+
+/* TRACK INFORMATION */
+
+.track-info{
+  width:100%;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 0 15px;
+}
+
+.track-label{
+  min-width:0;
+  flex:1;
+}
+
+.track-caption{
+  margin-bottom:6px;
+  color:rgba(229,225,237,.48);
+  font-size:9px;
+  font-weight:600;
+  letter-spacing:1.8px;
+  text-transform:uppercase;
+}
+
+#track-title{
+  width:100%;
+  overflow:hidden;
+  color:#f0edf5;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.4;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+
+.track-decoration{
+  width:24px;
+  height:24px;
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid rgba(229,225,237,.3);
+  color:rgba(229,225,237,.65);
+  font-size:10px;
+  letter-spacing:-1px;
+}
+
+/* PROGRESS */
+
+.progress-area{
+  width:100%;
+}
+
+#progress{
+  display:block;
+  width:100%;
+  height:3px;
+  margin:0;
+  accent-color:#e5e1ed;
+  cursor:pointer;
+}
+
+.time-row{
+  display:flex;
+  justify-content:space-between;
+  margin-top:7px;
+  color:rgba(229,225,237,.5);
+  font-size:10px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* CONTROLS */
+
+.control-zone{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:17px;
+}
+
+.transport{
+  display:flex;
+  align-items:center;
+  gap:17px;
+}
+
+.control-button{
+  width:25px;
+  height:27px;
+  padding:0;
+  border:0;
+  background:none;
+  color:#e5e1ed;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+
+.control-button:hover{
+  opacity:.6;
+}
+
+#toggle{
+  width:37px;
+  height:37px;
+  border:1px solid rgba(229,225,237,.65);
+  color:#fff;
+}
+
+#toggle svg{
+  display:block;
+  width:15px;
+  height:15px;
+  fill:currentColor;
+}
+
+#prev svg,
+#next svg{
+  display:block;
+  width:15px;
+  height:15px;
+  fill:currentColor;
+}
+
+.secondary-controls{
+  display:flex;
+  align-items:center;
+  gap:13px;
+}
+
+#volume{
+  width:57px;
+  height:3px;
+  accent-color:#e5e1ed;
+  cursor:pointer;
+}
+
+#shuffle{
+  opacity:.5;
+}
+
+#shuffle.active{
+  opacity:1;
+}
+
+#shuffle svg{
+  width:17px;
+  height:17px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+/* HIDDEN SOUND LIST AND SOUNDCLOUD */
+
+#tracks{
+  display:none;
+}
+
+#sc{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:166px;
+  opacity:0;
+  pointer-events:none;
+}
+
 @media(max-width:360px){
- #player{max-width:320px}
- .player-main{grid-template-columns:32px minmax(0,180px) 32px;gap:8px}
- .cover-wrap{width:100%;height:auto;aspect-ratio:1}
- .side-button{width:32px}
+  #player{
+    max-width:300px;
+    padding-left:10px;
+    padding-right:10px;
+  }
+
+  .cover-wrap{
+    width:174px;
+    height:174px;
+  }
 }
 </style>
 </head>
+
 <body>
+
 <div id="player">
-  <div class="player-main">
-    <button class="side-button" id="prev" aria-label="Previous track">◀</button>
+
+  <div class="player-heading">
+    <div class="brand">
+      <div class="brand-mark">DT</div>
+      <div class="brand-name">DOOMED TUNES</div>
+    </div>
+    <div class="brand-line"></div>
+  </div>
+
+  <div class="artwork-stage">
     <div class="cover-wrap">
       <img id="cover" alt="">
-      <button id="toggle" aria-label="Play">
-        <svg viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12 7 4.8z"/></svg>
-      </button>
     </div>
-    <button class="side-button" id="next" aria-label="Next track">▶</button>
   </div>
-  <div id="track-title">DOOMED TUNES</div>
+
+  <div class="track-info">
+    <div class="track-label">
+      <div class="track-caption">Now playing</div>
+      <div id="track-title">DOOMED TUNES</div>
+    </div>
+    <div class="track-decoration">DT</div>
+  </div>
+
   <div class="progress-area">
     <input id="progress" type="range" min="0" max="100" value="0" aria-label="Track progress">
     <div class="time-row">
@@ -58,20 +322,47 @@ body{color:#d8d4e8;font:13px Arial,sans-serif}
       <span id="duration">0:00</span>
     </div>
   </div>
-  <div class="controls">
-    <div class="right-controls">
+
+  <div class="control-zone">
+
+    <div class="transport">
+
+      <button class="control-button" id="prev" aria-label="Previous track">
+        <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+      </button>
+
+      <button class="control-button" id="toggle" aria-label="Play">
+        <svg viewBox="0 0 24 24"><path d="M7 4.8v14.4L19 12 7 4.8z"/></svg>
+      </button>
+
+      <button class="control-button" id="next" aria-label="Next track">
+        <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+      </button>
+
+    </div>
+
+    <div class="secondary-controls">
+
       <input id="volume" type="range" min="0" max="100" value="80" aria-label="Volume">
+
       <button class="control-button" id="shuffle" aria-label="Shuffle">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>
         </svg>
       </button>
+
     </div>
+
   </div>
+
   <div id="tracks"></div>
+
 </div>
+
 <iframe id="sc" allow="autoplay"></iframe>
+
 <script src="https://w.soundcloud.com/player/api.js"></script>
+
 <script>
 (async () => {
 const $ = id => document.getElementById(id);
@@ -258,5 +549,6 @@ $("shuffle").onclick = () => {
 };
 })();
 </script>
+
 </body>
 </html>
