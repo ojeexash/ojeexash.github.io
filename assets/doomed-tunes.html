@@ -30,6 +30,8 @@ button,input{
   max-width:310px;
   margin:24px auto;
   padding:12px 15px 14px;
+  position:relative;
+  left:-24px;
 }
 
 /* IDENTITY */
@@ -63,6 +65,10 @@ button,input{
   font-size:11px;
   font-weight:700;
   letter-spacing:2.2px;
+}
+
+.brand-name .purple{
+  color:#a879df;
 }
 
 .brand-line{
@@ -106,7 +112,6 @@ button,input{
   width:100%;
   display:flex;
   align-items:flex-start;
-  justify-content:space-between;
   gap:12px;
   margin:0 0 15px;
 }
@@ -134,19 +139,6 @@ button,input{
   line-height:1.4;
   white-space:nowrap;
   text-overflow:ellipsis;
-}
-
-.track-decoration{
-  width:24px;
-  height:24px;
-  flex:none;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  border:1px solid rgba(229,225,237,.3);
-  color:rgba(229,225,237,.65);
-  font-size:10px;
-  letter-spacing:-1px;
 }
 
 /* PROGRESS */
@@ -209,6 +201,7 @@ button,input{
   width:37px;
   height:37px;
   border:1px solid rgba(229,225,237,.65);
+  border-radius:50%;
   color:#fff;
 }
 
@@ -279,6 +272,7 @@ button,input{
     max-width:300px;
     padding-left:10px;
     padding-right:10px;
+    left:-24px;
   }
 
   .cover-wrap{
@@ -296,7 +290,7 @@ button,input{
   <div class="player-heading">
     <div class="brand">
       <div class="brand-mark">DT</div>
-      <div class="brand-name">DOOMED TUNES</div>
+      <div class="brand-name">DOOMED <span class="purple">TUNES</span></div>
     </div>
     <div class="brand-line"></div>
   </div>
@@ -312,7 +306,6 @@ button,input{
       <div class="track-caption">Now playing</div>
       <div id="track-title">DOOMED TUNES</div>
     </div>
-    <div class="track-decoration">DT</div>
   </div>
 
   <div class="progress-area">
@@ -368,8 +361,10 @@ button,input{
 const $ = id => document.getElementById(id);
 const playlist = "https://soundcloud.com/ojeexash/sets/doomed-tunes-fm";
 $("sc").src = "https://w.soundcloud.com/player/?url=" + encodeURIComponent(playlist) + "&auto_play=false&visual=false";
+
 const widget = SC.Widget($("sc"));
 const events = SC.Widget.Events;
+
 let tracks = [], current = 0, ready = false, scanning = false, shuffle = false;
 let duration = 0, seeking = false;
 
@@ -449,32 +444,43 @@ async function loadPlaylist() {
       scanning = false;
       return;
     }
+
     const total = sounds.length;
     tracks = sounds.map(sound => sound && sound.title ? {...sound} : null);
+
     await widget.setVolume(0);
     widget.skip(0);
+
     if(!await waitIndex(0)) throw Error("Track selection failed");
+
     for(let i=0;i<total;i++) {
       const sound = await readCurrentTrack();
+
       if(sound && sound.title) {
         tracks[i] = {...(tracks[i] || {}),...sound};
         render();
       }
+
       if(i < total-1) {
         widget.next();
         if(!await waitIndex(i+1)) throw Error("Track change failed");
       }
     }
+
     widget.skip(0);
     if(!await waitIndex(0)) throw Error("Initial track selection failed");
+
     widget.pause();
     await widget.setVolume(+$("volume").value);
+
     current = 0;
     ready = true;
     scanning = false;
+
     if(tracks[0]) showTrack(tracks[0],0);
     setPlaybackIcon(false);
     render();
+
   } catch(error) {
     scanning = false;
     console.error(error);
@@ -483,12 +489,23 @@ async function loadPlaylist() {
 
 async function play(index) {
   if(!ready || index<0 || index>=tracks.length) return;
+
+  widget.pause();
+  await delay(120);
+
   widget.skip(index);
   if(!await waitIndex(index)) return;
+
   current = index;
+
+  await delay(150);
   widget.seekTo(0);
+
+  await delay(200);
   widget.play();
+
   const sound = await readCurrentTrack();
+
   if(sound) {
     tracks[index] = {...(tracks[index] || {}),...sound};
     showTrack(sound,index);
@@ -497,7 +514,9 @@ async function play(index) {
 
 async function changeTrack(direction) {
   if(!ready || !tracks.length) return;
+
   let index;
+
   if(shuffle && direction === 1 && tracks.length > 1) {
     do {
       index = Math.floor(Math.random() * tracks.length);
@@ -505,48 +524,65 @@ async function changeTrack(direction) {
   } else {
     index = (current + direction + tracks.length) % tracks.length;
   }
+
   await play(index);
 }
 
 $("toggle").onclick = () => {
   if(ready) widget.toggle();
 };
+
 $("prev").onclick = () => changeTrack(-1);
 $("next").onclick = () => changeTrack(1);
 
 widget.bind(events.READY,loadPlaylist);
+
 widget.bind(events.PLAY,async () => {
   if(scanning) return;
+
   setPlaybackIcon(true);
+
   const index = await getIndex();
   const sound = await getSound();
+
   if(sound) showTrack(sound,index);
 });
+
 widget.bind(events.PAUSE,() => setPlaybackIcon(false));
+
 widget.bind(events.PLAY_PROGRESS,data => {
   if(scanning || seeking) return;
+
   const position = data.currentPosition || 0;
   $("progress").value = position;
   $("current-time").textContent = formatTime(position);
 });
+
 widget.bind(events.FINISH,() => {
   if(ready) changeTrack(1);
 });
+
 $("progress").oninput = event => {
   if(!ready || !duration) return;
+
   seeking = true;
+
   const position = +event.target.value;
   $("current-time").textContent = formatTime(position);
   widget.seekTo(position);
 };
+
 $("progress").onchange = () => seeking = false;
+
 $("volume").oninput = event => {
   if(ready) widget.setVolume(+event.target.value);
 };
+
 $("shuffle").onclick = () => {
   shuffle = !shuffle;
   $("shuffle").classList.toggle("active",shuffle);
 };
+
 })();
 </script>
 
